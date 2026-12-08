@@ -213,7 +213,11 @@ videos:
     title: "Chodzony at the Wszystkie Mazurki Świata festival, 2018"
     channel: muzykazakorzeniona
     note: "From a workshop called 'folk versus national'. Very short: check dancers are visible."
-    approved: null
+    start: 0
+    end: 0
+    look_for: "Watch how the couples walk to the band. Is their step smooth and grand like a ballroom, or plainer, closer to ordinary walking?"
+    approved: 2026-12-08
+    approved_by: claude      # chosen without watching; change to marcin once you have watched it
     last_checked: 2026-12-08
   - id: 1QSHM7WqHrY
     tier: village
@@ -235,14 +239,22 @@ videos:
     title: "Polonez by the Śląsk Song and Dance Ensemble"
     channel: Zespół Pieśni i Tańca Śląsk
     note: "Official. Danced to Kilar's film tune: stage tier and soundtrack trap in one clip. Choreography Hanna Chojnacka."
-    approved: null
+    start: 0
+    end: 90
+    look_for: "Listen: this is Kilar's film tune again. Look for the matching costumes and the patterns the lines make across the stage."
+    approved: 2026-12-08
+    approved_by: claude      # chosen without watching; change to marcin once you have watched it
     last_checked: 2026-12-08
   - id: D4zxwxXElmQ
     tier: stage
     title: "Polonez by Cracovia Danza"
     channel: Cracovia Danza
     note: "Court ballet company; music by Maciej Radziwiłł. A modern reconstruction of a court style."
-    approved: null
+    start: 0
+    end: 0
+    look_for: "Look for the bows, the held hands and the slow, proud walk of a court dance."
+    approved: 2026-12-08
+    approved_by: claude      # chosen without watching; change to marcin once you have watched it
     last_checked: 2026-12-08
   - id: 1SixzpoLk7M
     tier: stage
@@ -257,14 +269,22 @@ videos:
     title: "Kilar's Polonez from Pan Tadeusz, in concert"
     channel: Polskie Wydawnictwo Muzyczne
     note: "From the publisher. NOSPR, Kraków Film Music Festival 2012. Orchestra only."
-    approved: null
+    start: 0
+    end: 75
+    look_for: "Listen for the polonaise rhythm on the first beat of each bar: TAP ta-ta. Can you tap along?"
+    approved: 2026-12-08
+    approved_by: claude      # chosen without watching; change to marcin once you have watched it
     last_checked: 2026-12-08
   - id: 2lZHZxzVMSk
     tier: theatre
     title: "Ogiński's Polonaise in A minor on a historical piano"
     channel: Chopin Institute
     note: "Pairs with the Ogiński legend. Competition recording."
-    approved: null
+    start: 0
+    end: 60
+    look_for: "Nobody can prove who wrote this tune. Is it happy or sad? Can you still hear the polonaise rhythm?"
+    approved: 2026-12-08
+    approved_by: claude      # chosen without watching; change to marcin once you have watched it
     last_checked: 2026-12-08
   - id: citCMdFpkeU
     tier: theatre
@@ -285,20 +305,32 @@ videos:
     tier: teaching
     title: "The noble's bow"
     channel: NCKultury
-    approved: null
+    start: 0
+    end: 0
+    look_for: "Watch how the partners face each other before they bow."
+    approved: 2026-12-08
+    approved_by: claude      # chosen without watching; change to marcin once you have watched it
     last_checked: 2026-12-08
   - id: 5_3uU34lw0U
     tier: teaching
     title: "The basic polonez step"
     channel: NCKultury
     note: "Forwards, backwards and turning. Settles the 'dip on one' question."
-    approved: null
+    start: 0
+    end: 0
+    look_for: "Count the steps out loud with the dancers: one, two, three."
+    approved: 2026-12-08
+    approved_by: claude      # chosen without watching; change to marcin once you have watched it
     last_checked: 2026-12-08
   - id: 3etmXWXXGqU
     tier: teaching
     title: "Polonez figures"
     channel: NCKultury
-    approved: null
+    start: 0
+    end: 0
+    look_for: "Watch how the couples split apart and meet again."
+    approved: 2026-12-08
+    approved_by: claude      # chosen without watching; change to marcin once you have watched it
     last_checked: 2026-12-08
 
 sources:

@@ -14,7 +14,10 @@ const video = z.object({
   end: z.number().int().min(0).default(0),        // 0 means "play to the end"
   look_for: z.string().default(''),
   note: z.string().default(''),                    // research note for Marcin, never shown to her
-  approved: z.coerce.date().nullable().default(null),     // only Marcin fills this in
+  approved: z.coerce.date().nullable().default(null),     // the date the clip went live
+  // marcin: watched and approved by Marcin. claude: chosen by Claude at Marcin's request,
+  // without watching; shows as 'to confirm' on the review page until Marcin changes it.
+  approved_by: z.enum(['marcin', 'claude']).default('marcin'),
   last_checked: z.coerce.date().nullable().default(null), // filled by the check script
 });
 

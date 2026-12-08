@@ -3,7 +3,7 @@
 - Read PLAN.md before any new work. The dance page template and style guide there are binding.
 - Audience: a ballet and tap student aged 9 to 11. Respectful, specific, never babyish.
 - No em dashes. Avoid unneeded hyphens. British spelling.
-- Every video has a tier (village, stage, theatre). Never mark a video approved; only Marcin does.
+- Every video has a tier (village, stage, theatre). Never mark a video approved unless Marcin explicitly asks Claude to choose; then set `approved_by: claude` (never `marcin`) so the review page asks him to confirm. Claude cannot watch videos: say so, and use safe default times.
 - Search for footage in the dance's own language and script, not only English.
 - Warn when a candidate is a famous adaptation (Nutcracker, Kilar, Offenbach, Zorba, Riverdance).
 - Every iframe: youtube-nocookie.com, referrerpolicy="strict-origin-when-cross-origin", start and end set.

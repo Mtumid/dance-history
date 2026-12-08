@@ -15,7 +15,9 @@ const tierNames: Record<string, string> = { village: 'Village', stage: 'Stage', 
   <h1>Clips to review</h1>
   <p>
     For the grown up. Every clip below has passed the check script (it exists and
-    allows embedding), but none is shown to her until you approve it.
+    allows embedding). Clips you approve show on her pages. Clips Claude chose
+    for the first version are live too, but are listed first here until you
+    have watched and confirmed them.
   </p>
 
   <details class="grown-up" open>
@@ -29,24 +31,33 @@ const tierNames: Record<string, string> = { village: 'Village', stage: 'Stage', 
     start: 12
     end: 70
     look_for: "Watch how the man lifts his partner's hand high."
-    approved: 2026-12-12</pre>
+    approved: 2026-12-12
+    approved_by: marcin</pre>
       </li>
       <li>Press "Commit changes". The site rebuilds itself in about two minutes.</li>
     </ol>
-    <p>Times are in seconds (1:10 is 70). To reject a clip, delete its lines or just leave <code>approved: null</code>. Or tell Claude which clips you chose and it will make the edit, but it will never approve a clip for you.</p>
+    <p>Times are in seconds (1:10 is 70). To reject a clip, delete its lines or just leave <code>approved: null</code>. Or tell Claude which clips you chose and it will make the edit. Claude chooses clips itself only when you ask, and marks them for you to confirm.</p>
   </details>
 
   {dances.map((d) => {
+    const toConfirm = d.data.videos.filter((v) => v.approved && v.approved_by === 'claude');
     const waiting = d.data.videos.filter((v) => !v.approved);
+    const groups = [
+      { heading: 'Live now, chosen by Claude without watching: please confirm', list: toConfirm, live: true },
+      { heading: 'Not shown yet', list: waiting, live: false },
+    ];
     return (
       <section class="dance">
-        <h2><a href={url(`/dances/${d.data.slug}/`)}>{d.data.name}</a> <small>{waiting.length} waiting</small></h2>
+        <h2><a href={url(`/dances/${d.data.slug}/`)}>{d.data.name}</a> <small>{toConfirm.length} to confirm · {waiting.length} waiting</small></h2>
         <p><a href={`${REPO}/blob/main/src/content/dances/${d.id}.md`}>Open {d.id}.md on GitHub</a></p>
-        {order.map((tier) => {
-          const list = waiting.filter((v) => v.tier === tier);
+        {groups.filter((g) => g.list.length).map((g) => (
+          <>
+          <h3 class:list={['group', { live: g.live }]}>{g.heading}</h3>
+          {order.map((tier) => {
+          const list = g.list.filter((v) => v.tier === tier);
           return list.length > 0 && (
             <>
-              <h3>{tierNames[tier]}</h3>
+              <h4>{tierNames[tier]}</h4>
               {list.map((v) => (
                 <div class="candidate">
                   <VideoCard id={v.id} title={v.title} tier={v.tier} start={v.start} end={v.end} lookFor={v.look_for} approved={v.approved} />
@@ -55,11 +66,14 @@ const tierNames: Record<string, string> = { village: 'Village', stage: 'Stage', 
                     {v.last_checked && <> · checked {v.last_checked.toISOString().slice(0, 10)}</>}
                   </p>
                   {v.note && <p class="note">{v.note}</p>}
+                  {v.approved_by === 'claude' && <p class="note confirm">Plays {v.end > v.start ? `${v.start}s to ${v.end}s` : 'in full'}. To confirm, change <code>approved_by: claude</code> to <code>approved_by: marcin</code>, and adjust the times or prompt if needed. To remove it, set <code>approved: null</code>.</p>}
                 </div>
               ))}
             </>
           );
-        })}
+          })}
+          </>
+        ))}
       </section>
     );
   })}
@@ -68,6 +82,9 @@ const tierNames: Record<string, string> = { village: 'Village', stage: 'Stage', 
 <style>
   h2 small { font: 1rem var(--font-ui); color: var(--muted); }
   .dance { margin: 2.5rem 0; }
+  .group { border-bottom: 3px solid #ddd2c2; padding-bottom: 0.3rem; margin-top: 2rem; }
+  .group.live { border-color: var(--stage); }
+  .confirm { background: #fff3df; }
   .candidate { margin-bottom: 2rem; }
   .candidate :global(.video-card) { margin-bottom: 0.4rem; }
   .meta { font: 0.95rem var(--font-ui); color: var(--muted); margin: 0; }
