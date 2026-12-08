@@ -19,7 +19,7 @@ PLAN.md's sample sentence says the polonaise "started in villages". The best sou
 
 **Recommendation:** tell it as a mystery with two answers, in one sentence in the main text (as CLAUDE.md requires), and give the evidence in the teacher notes. It is a gift for the "How do we know?" theme. This means the village tier on this page should be labelled carefully: the village chodzony is a *relative* of the court polonez, not proof of its origin.
 
-**Decision for Marcin:** are you happy to change the plan's framing from "it started in villages" to "historians disagree"?
+**Decided (Marcin, 8 December 2026):** use the "historians disagree" framing. PLAN.md's example has been updated to match.
 
 ---
 
@@ -211,7 +211,7 @@ Seen through search results only (worth opening before publishing):
 
 ## 13. Questions for Marcin
 
-1. Accept the "historians disagree" framing (section 1)?
+1. ~~Accept the "historians disagree" framing (section 1)?~~ **Yes.**
 2. After watching: does the basic step have a "dip" on beat one (section 4)?
 3. Village tier: should a community celebration like the Vilnius polonez count as "village", or do we need a fourth label such as "celebration"?
 4. Studniówka clip: include the school's own video, or leave studniówka to words and photos?

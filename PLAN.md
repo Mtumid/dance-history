@@ -356,9 +356,11 @@ Write for a bright, curious reader of about ten who takes dance seriously. The t
 
 ### One example, two ways
 
+*Updated 8 December 2026: the polonez's origin is told as "historians disagree" (see `research/01-polonez.md`, section 1).*
+
 | Too young | About right |
 | --- | --- |
-| Wow! The polonaise is a super fancy dance that kings and queens loved! Let's learn all about it! | In 1999 a film needed a polonaise, and Wojciech Kilar wrote one so good that many Polish schools now dance to it at the studniówka. But the polonaise is centuries older than that tune, and it started in villages. |
+| Wow! The polonaise is a super fancy dance that kings and queens loved! Let's learn all about it! | In 1999 a film needed a polonaise, and Wojciech Kilar wrote one so good that many Polish schools now dance to it at the studniówka. But the polonaise is centuries older than that tune, and historians still argue about whether it began in villages or at court. |
 
 ## Technical plan
 
