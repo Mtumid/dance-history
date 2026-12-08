@@ -1,0 +1,53 @@
+/* Design tokens: change a colour or size here and it changes everywhere. */
+:root {
+  --ink: #2b2118;
+  --paper: #fbf7f0;
+  --card: #ffffff;
+  --accent: #9c2f2f;          /* deep red, a nod to Polish folk costume */
+  --muted: #6b5d50;
+  --village: #3f7d3a;
+  --stage: #b5651d;
+  --theatre: #5b3f8c;
+  --radius: 14px;
+  --touch: 48px;              /* smallest size for anything she taps */
+  --font: Georgia, "Times New Roman", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.25rem;          /* 20px: comfortable on a tablet */
+  line-height: 1.6;
+}
+
+main { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }
+
+h1, h2, h3 { font-family: var(--font-ui); line-height: 1.2; }
+
+button, .button {
+  min-height: var(--touch);
+  min-width: var(--touch);
+  font: 600 1.1rem var(--font-ui);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font: 700 0.85rem var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.badge.village { background: var(--village); }
+.badge.stage   { background: var(--stage); }
+.badge.theatre { background: var(--theatre); }

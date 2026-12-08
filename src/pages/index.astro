@@ -1,0 +1,38 @@
+---
+// Phase 1 test page. It exists only to prove that a clip plays on the tablet
+// from the live address. The real home page replaces it in Phase 2.
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import VideoCard from '../components/VideoCard.astro';
+
+const polonez = await getEntry('dances', 'polonez');
+if (!polonez) throw new Error('src/content/dances/polonez.md is missing');
+const clip = polonez.data.videos[0];
+---
+<Base title="History of Dance: video test">
+  <h1>Video test</h1>
+  <p>
+    If you can read this on the tablet, the site is live. Tap the video below.
+    It should play, then stop after one minute and show a card saying
+    "End of the clip".
+  </p>
+
+  <VideoCard
+    id={clip.id}
+    title={clip.title}
+    tier={clip.tier}
+    start={clip.start}
+    end={clip.end}
+    lookFor={clip.look_for}
+    approved={clip.approved}
+  />
+
+  <h2>Checklist for the tablet</h2>
+  <ol>
+    <li>The video plays (no "Error 153").</li>
+    <li>It stops by itself at 1:00 and no other YouTube videos are suggested.</li>
+    <li>"Watch again" starts it from the beginning.</li>
+    <li>Fullscreen works, and the page is where you left it afterwards.</li>
+    <li>Try it in landscape and portrait, in Chrome and in Samsung Internet.</li>
+  </ol>
+</Base>
