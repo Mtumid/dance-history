@@ -212,7 +212,11 @@ Seen through search results only (worth opening before publishing):
 ## 13. Questions for Marcin
 
 1. ~~Accept the "historians disagree" framing (section 1)?~~ **Yes.**
-2. After watching: does the basic step have a "dip" on beat one (section 4)?
-3. Village tier: should a community celebration like the Vilnius polonez count as "village", or do we need a fourth label such as "celebration"?
-4. Studniówka clip: include the school's own video, or leave studniówka to words and photos?
-5. Polish words: record them, or leave them out for now?
+*Marcin said "carry on" on 8 December, so the page and class are built with these defaults (change any of them):*
+
+2. After watching: does the basic step have a "dip" on beat one (section 4)? **Default:** the page says "a longer step on one, then two shorter steps" and mentions no dip.
+3. Village tier: should a community celebration like the Vilnius polonez count as "village", or do we need a fourth label such as "celebration"? **Default:** village. Teaching clips got their own "How to" label, shown beside the steps.
+4. Studniówka clip: include the school's own video, or leave studniówka to words and photos? **Default:** words only; the clip is not in the content file.
+5. Polish words: record them, or leave them out for now? **Default:** six words are shown as text in "Your turn"; a play button appears beside each once you add a recording (`audio:` in the content file, file in `public/audio/pl/`).
+
+Other choices made while building: Class 1 watches three clips (village `CD5dt_ZhXYs`, stage `S_klon6KO4M`, theatre `dOJ7OHIgne8`); the finish questions became multiple choice so they can be marked; pictures for "Clothes and objects" are still to find, because Wikimedia Commons was refusing requests from this workspace (HTTP 429).

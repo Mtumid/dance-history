@@ -1,0 +1,33 @@
+---
+// Videos grouped by version (village, stage, theatre). Only clips Marcin has
+// approved are shown; the rest wait on the review page.
+import VideoCard from './VideoCard.astro';
+
+type Video = { id: string; tier: string; title: string; start: number; end: number; look_for: string; approved: Date | null };
+interface Props { videos: Video[] }
+const approved = Astro.props.videos.filter((v) => v.approved);
+
+const tiers = [
+  { key: 'village', name: 'Village', how: 'How people dance it at weddings, festivals and parties. Look for mixed ages, live musicians and everyday clothes.' },
+  { key: 'stage', name: 'Stage', how: 'A folk ensemble arranging the dance for an audience. Look for matching costumes and planned patterns.' },
+  { key: 'theatre', name: 'Theatre', how: 'Composers and choreographers borrowing the dance for concerts, opera, ballet and film. Look for an orchestra and a famous name in the title.' },
+];
+const groups = tiers.map((t) => ({ ...t, videos: approved.filter((v) => v.tier === t.key) })).filter((g) => g.videos.length);
+---
+{groups.length === 0 ? (
+  <p class="waiting">The clips for this dance are still being chosen. Ask your grown up to have a look.</p>
+) : groups.map((g) => (
+  <section class="tier">
+    <h3><span class={`badge ${g.key}`}>{g.name}</span></h3>
+    <p class="how">{g.how}</p>
+    {g.videos.map((v) => (
+      <VideoCard id={v.id} title={v.title} tier={v.tier as any} start={v.start} end={v.end} lookFor={v.look_for} approved={v.approved} />
+    ))}
+  </section>
+))}
+
+<style>
+  .waiting { background: #f3ebde; border-left: 6px solid var(--stage); padding: 1rem 1.2rem; border-radius: 8px; font-family: var(--font-ui); }
+  .tier h3 { margin-bottom: 0.3rem; }
+  .how { color: var(--muted); margin-top: 0; }
+</style>

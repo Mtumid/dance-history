@@ -16,9 +16,12 @@
 
 - Marcin is learning to code: explain each step in plain language.
 - Videos are always shown through `src/components/VideoCard.astro`; never write a YouTube iframe by hand.
-- Dance pages show only videos whose `approved` field holds a date. Unapproved clips may appear only on the test page, marked as such.
+- Dance and class pages show only videos whose `approved` field holds a date. Unapproved clips appear only on the teacher review page (`/review/`), marked as such. Tier `teaching` is for how-to clips, shown beside the steps in "How it moves".
+- Page structure: `src/pages/dances/[slug].astro` (the eleven template sections), `src/pages/classes/[number].astro` (start, story, watch, try, finish), `src/pages/passport.astro`, `src/pages/review/`. Rhythm patterns live in `src/data/rhythms.ts`; the planned syllabus in `src/data/syllabus.ts`.
+- Polonez page and Class 1 are the golden example: copy their structure and tone for every new dance and class.
+- The map is drawn at build time from `world-atlas` (Natural Earth, 110m); keep the dance page light (about 60 KB of HTML).
 - Every page keeps `<meta name="robots" content="noindex">` (set in `src/layouts/Base.astro`).
 - Links inside the site must start with `import.meta.env.BASE_URL`, because GitHub Pages serves the site from a subfolder.
 - Commands: `npm run dev` (local preview), `npm run build`, `python3 scripts/check_videos.py` (needs `pip install pyyaml`; it also runs in the GitHub deploy workflow). The cloud environment "dance-history" allows YouTube, Wikipedia, Wikimedia Commons, wolnelektury.pl, tance.edu.pl, nimit.pl and ich.unesco.org; culture.pl refuses automated reading.
-- Research briefs live in `research/NN-dance.md` (one per class). Write the brief first; build the page only after Marcin has answered its questions and approved clips.
+- Research briefs live in `research/NN-dance.md` (one per class). Write the brief first. Build the page once Marcin has answered its questions, or sooner if he says to go ahead: then take sensible defaults, list them in the brief, and leave every clip unapproved.
 - Never invent clip start times or "look for" prompts: Marcin sets them after watching.

@@ -1,0 +1,24 @@
+---
+// A strip from 1400 to today with the dance's span marked.
+interface Props { from: number; label: string }
+const { from, label } = Astro.props;
+const START = 1400, END = new Date().getFullYear();
+const pct = (y: number) => ((Math.max(START, y) - START) / (END - START)) * 100;
+const ticks = [1400, 1500, 1600, 1700, 1800, 1900, 2000];
+---
+<figure class="era">
+  <div class="track" role="img" aria-label={`On the timeline: ${label}`}>
+    <div class="span" style={`left:${pct(from)}%`}></div>
+    {ticks.map((t) => <span class="tick" style={`left:${pct(t)}%`}>{t}</span>)}
+  </div>
+  <figcaption>{label}</figcaption>
+</figure>
+
+<style>
+  .era { margin: 1rem 0; }
+  .track { position: relative; height: 1.4rem; background: #eadfce; border-radius: 999px; margin-bottom: 1.8rem; }
+  .span { position: absolute; top: 0; bottom: 0; right: 0; background: var(--accent); border-radius: 999px; opacity: 0.85; }
+  .tick { position: absolute; top: 1.6rem; transform: translateX(-50%); font: 0.8rem var(--font-ui); color: var(--muted); }
+  .tick:first-of-type { transform: none; }
+  figcaption { font: 1rem var(--font-ui); color: var(--muted); }
+</style>

@@ -1,0 +1,188 @@
+---
+// The dance page: the same eleven sections, in the same order, for every dance.
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import MiniMap from '../../components/MiniMap.astro';
+import EraBar from '../../components/EraBar.astro';
+import TierVideos from '../../components/TierVideos.astro';
+import VideoCard from '../../components/VideoCard.astro';
+import RhythmPad from '../../components/RhythmPad.astro';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const dances = await getCollection('dances');
+  return dances.map((d) => ({ params: { slug: d.data.slug }, props: { dance: d } }));
+}
+
+const { dance } = Astro.props;
+const d = dance.data;
+const { Content } = await render(dance);
+const teaching = new Map(d.videos.filter((v) => v.tier === 'teaching' && v.approved).map((v) => [v.id, v]));
+const tiersWithClips = ['village', 'stage', 'theatre'].filter((t) => d.videos.some((v) => v.tier === t && v.approved));
+const tierNames: Record<string, string> = { village: 'Village', stage: 'Stage', theatre: 'Theatre' };
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+---
+<Base title={`${d.name}: History of Dance`}>
+  <!-- 1. Header -->
+  <header class="dance-header">
+    <p class="kicker">{d.region.join(', ')} · {d.era.label}</p>
+    <h1 lang={d.native.lang}>{d.native.text}</h1>
+    {d.native.audio && <button type="button" class="say-it" data-audio={url(d.native.audio)}>Say it</button>}
+    <p class="facts">Time: <strong>{d.time_signature}</strong>{d.family.length > 0 && <> · Family: {d.family.join(', ')}</>}</p>
+    {tiersWithClips.length > 0 && <p>{tiersWithClips.map((t) => <span class={`badge ${t}`}>{tierNames[t]}</span>)}</p>}
+  </header>
+
+  <!-- 2. In one breath -->
+  <p class="breath">{d.in_one_breath}</p>
+
+  <!-- 3. Where and when -->
+  <section>
+    <h2>Where and when</h2>
+    <div class="where">
+      <MiniMap region={d.region} coords={d.coords} label={`Map of Europe with ${d.region.join(' and ')} marked`} />
+      <EraBar from={d.era.from} label={d.era.label} />
+    </div>
+  </section>
+
+  <!-- 4. The story -->
+  <section class="story">
+    <h2>The story</h2>
+    <Content />
+    {d.did_you_know && <aside class="did-you-know"><strong>Did you know?</strong> {d.did_you_know}</aside>}
+  </section>
+
+  <!-- 5. How it moves -->
+  <section>
+    <h2>How it moves</h2>
+    <p>{d.counting}</p>
+    <ol class="steps">
+      {d.steps.map((s) => {
+        const clip = s.clip ? teaching.get(s.clip) : undefined;
+        return (
+          <li>
+            <h3>{s.name}{s.native && <> <span class="native" lang={d.native.lang}>({s.native})</span></>}</h3>
+            <p>{s.text}</p>
+            {s.ballet && <p class="link-to-class"><strong>From ballet:</strong> {s.ballet}</p>}
+            {s.tap && <p class="link-to-class"><strong>In tap shoes:</strong> {s.tap}</p>}
+            {clip && <VideoCard id={clip.id} title={clip.title} tier="teaching" start={clip.start} end={clip.end} lookFor={clip.look_for} approved={clip.approved} />}
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+
+  <!-- 6. The music -->
+  <section>
+    <h2>The music</h2>
+    <p>{d.music.rhythm_text}</p>
+    {d.rhythm && <RhythmPad rhythm={d.rhythm} />}
+    <p><strong>Instruments:</strong> {d.music.instruments}</p>
+    <h3>Tunes to know</h3>
+    <ul class="tunes">
+      {d.music.tunes.map((t) => <li><strong>{t.title}.</strong> {t.text}</li>)}
+    </ul>
+  </section>
+
+  <!-- 7. Watch -->
+  <section>
+    <h2>Watch</h2>
+    <p>Most dances come in several versions. Each clip is labelled so you can ask: <em>which {d.name.toLowerCase()} am I watching?</em></p>
+    <TierVideos videos={d.videos} />
+  </section>
+
+  <!-- 8. Clothes and objects -->
+  {d.clothes.length > 0 && (
+    <section>
+      <h2>Clothes and objects</h2>
+      <ul class="cards">
+        {d.clothes.map((c) => (
+          <li>
+            {c.image && (
+              <figure>
+                <img src={url(c.image.src)} alt={c.image.alt} loading="lazy" />
+                <figcaption><a href={c.image.source}>{c.image.credit}</a>, {c.image.licence}</figcaption>
+              </figure>
+            )}
+            <h3>{c.name}{c.native && <> <span class="native" lang={d.native.lang}>({c.native})</span></>}</h3>
+            <p>{c.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <!-- 9. Relatives -->
+  {d.relatives.length > 0 && (
+    <section>
+      <h2>Relatives</h2>
+      <ul class="relatives">
+        {d.relatives.map((r) => <li><strong>{r.name}.</strong> {r.text}</li>)}
+      </ul>
+    </section>
+  )}
+
+  <!-- 10. Your turn -->
+  <section class="your-turn">
+    <h2>Your turn</h2>
+    <p>{d.your_turn.step}</p>
+    <h3>Can you answer these?</h3>
+    <ol>{d.your_turn.questions.map((q) => <li>{q}</li>)}</ol>
+    {d.words.length > 0 && (
+      <>
+        <h3>Words to say</h3>
+        <dl class="words">
+          {d.words.map((w) => (
+            <div>
+              <dt lang={d.native.lang}>{w.text}{w.audio && <button type="button" class="say-it small" data-audio={url(w.audio)} aria-label={`Hear ${w.text}`}>▶</button>}</dt>
+              <dd>{w.meaning}</dd>
+            </div>
+          ))}
+        </dl>
+      </>
+    )}
+  </section>
+
+  <!-- 11. For the grown up -->
+  <details class="grown-up">
+    <summary>For the grown up</summary>
+    {d.teacher_notes.map((n) => <><h3>{n.title}</h3><p>{n.text}</p></>)}
+    <h3>Sources</h3>
+    <ul>{d.sources.map((s) => <li><a href={s.url}>{s.title}</a></li>)}</ul>
+    <p><a href={url('/review/')}>Clips waiting for your approval</a></p>
+  </details>
+</Base>
+
+<style>
+  .dance-header { margin-bottom: 1rem; }
+  .kicker { font: 600 1rem var(--font-ui); color: var(--muted); margin: 0; text-transform: uppercase; letter-spacing: 0.05em; }
+  .dance-header h1 { font-size: 3.2rem; margin: 0.2rem 0; text-transform: capitalize; }
+  .facts { font-family: var(--font-ui); margin: 0.3rem 0; }
+  .breath { font-size: 1.45rem; line-height: 1.5; border-left: 6px solid var(--accent); padding-left: 1rem; }
+  section { margin: 2.5rem 0; }
+  .where { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 26rem) 1fr; align-items: center; }
+  @media (max-width: 52rem) { .where { grid-template-columns: 1fr; } }
+  .story :global(p) { max-width: 40rem; }
+  .steps { padding-left: 1.4rem; }
+  .steps li { margin-bottom: 1.5rem; }
+  .steps h3, .cards h3 { margin: 0 0 0.3rem; }
+  .native { font-weight: 400; color: var(--muted); font-style: italic; }
+  .link-to-class { background: #eef3f7; padding: 0.6rem 1rem; border-radius: 8px; }
+  .tunes li, .relatives li { margin-bottom: 0.7rem; }
+  .cards { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  .cards li { background: var(--card); border-radius: var(--radius); padding: 1rem; }
+  .cards p { margin: 0; }
+  .cards img { width: 100%; border-radius: 8px; }
+  .cards figcaption { font-size: 0.8rem; color: var(--muted); }
+  .your-turn { background: var(--card); border-radius: var(--radius); padding: 0.5rem 1.4rem 1rem; }
+  .words { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+  .words div { background: var(--paper); border-radius: 8px; padding: 0.6rem 0.9rem; }
+  .words dt { font: 700 1.2rem var(--font-ui); }
+  .words dd { margin: 0; color: var(--muted); font-size: 1rem; }
+  .say-it { border: 2px solid var(--accent); background: none; color: var(--accent); padding: 0 1rem; }
+  .say-it.small { min-width: var(--touch); margin-left: 0.5rem; padding: 0; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.say-it').forEach((b) =>
+    b.addEventListener('click', () => new Audio(b.dataset.audio).play()));
+</script>

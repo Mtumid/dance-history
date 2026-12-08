@@ -1,38 +1,64 @@
 ---
-// Phase 1 test page. It exists only to prove that a clip plays on the tablet
-// from the live address. The real home page replaces it in Phase 2.
-import { getEntry } from 'astro:content';
+// Home: one screen. Continue the class, see the passport, choose a door.
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import VideoCard from '../components/VideoCard.astro';
-
-const polonez = await getEntry('dances', 'polonez');
-if (!polonez) throw new Error('src/content/dances/polonez.md is missing');
-const clip = polonez.data.videos[0];
+import { url } from '../lib/url';
+const classes = (await getCollection('classes')).sort((a, b) => a.data.number - b.data.number);
+const first = classes[0].data;
 ---
-<Base title="History of Dance: video test">
-  <h1>Video test</h1>
-  <p>
-    If you can read this on the tablet, the site is live. Tap the video below.
-    It should play, then stop after one minute and show a card saying
-    "End of the clip".
-  </p>
+<Base title="History of Dance">
+  <div class="home">
+    <a class="continue" href={url(`/classes/${first.number}/`)} data-first={first.number}>
+      <span class="label">Continue your class</span>
+      <span class="title">Class {first.number}: {first.title}</span>
+    </a>
 
-  <VideoCard
-    id={clip.id}
-    title={clip.title}
-    tier={clip.tier}
-    start={clip.start}
-    end={clip.end}
-    lookFor={clip.look_for}
-    approved={clip.approved}
-  />
+    <a class="passport" href={url('/passport/')}>
+      <span class="label">Your passport</span>
+      <span class="count" data-count>No stamps yet</span>
+    </a>
 
-  <h2>Checklist for the tablet</h2>
-  <ol>
-    <li>The video plays (no "Error 153").</li>
-    <li>It stops by itself at 1:00 and no other YouTube videos are suggested.</li>
-    <li>"Watch again" starts it from the beginning.</li>
-    <li>Fullscreen works, and the page is where you left it afterwards.</li>
-    <li>Try it in landscape and portrait, in Chrome and in Samsung Internet.</li>
-  </ol>
+    <nav class="doors" aria-label="Ways in">
+      <a href={url('/classes/')} class="door"><span>Classes</span><small>Step by step, with your grown up</small></a>
+      <span class="door soon"><span>Map</span><small>Coming soon</small></span>
+      <span class="door soon"><span>Timeline</span><small>Coming soon</small></span>
+      <span class="door soon"><span>Family tree</span><small>Coming soon</small></span>
+    </nav>
+  </div>
 </Base>
+
+<style>
+  .home { display: grid; gap: 1rem; grid-template-columns: 2fr 1fr; }
+  .continue, .passport, .door { text-decoration: none; color: inherit; border-radius: var(--radius); padding: 1.2rem 1.4rem; display: flex; flex-direction: column; justify-content: center; min-height: 7rem; }
+  .continue { background: var(--accent); color: #fff; }
+  .passport { background: var(--card); box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); }
+  .label { font: 600 0.95rem var(--font-ui); text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85; }
+  .title { font: 700 1.5rem var(--font-ui); margin-top: 0.3rem; }
+  .count { font: 700 1.3rem var(--font-ui); margin-top: 0.3rem; }
+  .doors { grid-column: 1 / -1; display: grid; gap: 1rem; grid-template-columns: repeat(4, 1fr); }
+  .door { background: var(--card); box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); min-height: 9rem; }
+  .door span { font: 700 1.4rem var(--font-ui); }
+  .door small { font: 0.95rem var(--font-ui); color: var(--muted); margin-top: 0.3rem; }
+  .door.soon { opacity: 0.5; box-shadow: none; background: #efe7da; }
+  @media (max-width: 52rem) {
+    .home { grid-template-columns: 1fr; }
+    .doors { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+
+<script>
+  import { getStamps } from '../lib/passport';
+  const stamps = getStamps();
+  if (stamps.length) {
+    document.querySelector('[data-count]')!.textContent = `${stamps.length} stamp${stamps.length > 1 ? 's' : ''}`;
+  }
+  // "Continue": the class she was last in, if it is not finished yet.
+  const link = document.querySelector<HTMLAnchorElement>('.continue')!;
+  const done = new Set(stamps.map((s) => s.classNumber));
+  const started = Object.keys(localStorage).filter((k) => /^dh-class-\d+-step$/.test(k)).map((k) => Number(k.split('-')[2]));
+  const open = started.filter((c) => !done.has(c)).sort((a, b) => b - a)[0];
+  if (open && open !== Number(link.dataset.first)) {
+    link.href = link.href.replace(/\/classes\/\d+\//, `/classes/${open}/`);
+    link.querySelector('.title')!.textContent = `Class ${open}`;
+  }
+</script>
