@@ -19,4 +19,6 @@
 - Dance pages show only videos whose `approved` field holds a date. Unapproved clips may appear only on the test page, marked as such.
 - Every page keeps `<meta name="robots" content="noindex">` (set in `src/layouts/Base.astro`).
 - Links inside the site must start with `import.meta.env.BASE_URL`, because GitHub Pages serves the site from a subfolder.
-- Commands: `npm run dev` (local preview), `npm run build`, `python3 scripts/check_videos.py` (needs `pip install pyyaml`; YouTube is not reachable from Claude's cloud workspace, so it also runs in the GitHub deploy workflow).
+- Commands: `npm run dev` (local preview), `npm run build`, `python3 scripts/check_videos.py` (needs `pip install pyyaml`; it also runs in the GitHub deploy workflow). The cloud environment "dance-history" allows YouTube, Wikipedia, Wikimedia Commons, wolnelektury.pl, tance.edu.pl, nimit.pl and ich.unesco.org; culture.pl refuses automated reading.
+- Research briefs live in `research/NN-dance.md` (one per class). Write the brief first; build the page only after Marcin has answered its questions and approved clips.
+- Never invent clip start times or "look for" prompts: Marcin sets them after watching.
