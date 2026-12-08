@@ -1,0 +1,39 @@
+---
+// A small map of Europe with the dance's country shaded and a pin on its spot.
+// It is drawn once, when the site is built, from Natural Earth data (public domain),
+// so the tablet only downloads a simple picture.
+import { geoConicConformal, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import world from 'world-atlas/countries-110m.json';
+
+interface Props { region: string[]; coords: [number, number]; label: string }
+const { region, coords, label } = Astro.props;
+
+const W = 400, H = 340;
+const countries = (feature(world as any, (world as any).objects.countries) as any).features;
+// Frame Europe: from Portugal to the Urals, Crete to northern Scandinavia.
+const frame = { type: 'MultiPoint', coordinates: [[-11, 35], [42, 35], [-11, 66], [42, 66]] };
+const projection = geoConicConformal().rotate([-15, 0]).parallels([40, 62]).fitSize([W, H], frame as any)
+  .clipExtent([[-5, -5], [W + 5, H + 5]]);   // drop everything off the edge
+const path = geoPath(projection).digits(1);   // short numbers keep the page small
+const shapes = countries
+  .map((c: any) => ({ d: path(c), home: region.includes(c.properties.name) }))
+  .filter((s: any) => s.d && s.d.length > 4);
+const [lat, lon] = coords;
+const pin = projection([lon, lat]) ?? [W / 2, H / 2];
+---
+<svg class="mini-map" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+  <rect width={W} height={H} fill="#dbe8ee" />
+  {shapes.map((s: any) => <path d={s.d} class={s.home ? 'home' : 'land'} />)}
+  <g transform={`translate(${pin[0]} ${pin[1]})`}>
+    <circle r="9" class="pin" />
+    <circle r="3.5" fill="#fff" />
+  </g>
+</svg>
+
+<style>
+  .mini-map { width: 100%; max-width: 26rem; height: auto; border-radius: var(--radius); display: block; }
+  .land { fill: #f1ebe0; stroke: #b9ab97; stroke-width: 0.6; }
+  .home { fill: #e9b8a8; stroke: var(--accent); stroke-width: 1.2; }
+  .pin  { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+</style>

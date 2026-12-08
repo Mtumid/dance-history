@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { term1 } from '../../data/syllabus';
+const ready = new Set((await getCollection('classes')).map((c) => c.data.number));
+---
+<Base title="Classes: History of Dance">
+  <h1>Classes</h1>
+  <h2>Term 1: Where it started, Poland and its neighbours</h2>
+  <ol class="class-list">
+    {term1.map((c) => (
+      <li class:list={{ soon: !ready.has(c.number) }}>
+        {ready.has(c.number)
+          ? <a href={url(`/classes/${c.number}/`)}><strong>{c.number}. {c.title}</strong><span>{c.dances}</span></a>
+          : <div><strong>{c.number}. {c.title}</strong><span>{c.dances} · coming soon</span></div>}
+      </li>
+    ))}
+  </ol>
+</Base>
+
+<style>
+  .class-list { list-style: none; padding: 0; display: grid; gap: 0.7rem; }
+  .class-list a, .class-list div { display: flex; flex-direction: column; padding: 1rem 1.2rem; border-radius: var(--radius); background: var(--card); text-decoration: none; color: inherit; min-height: var(--touch); }
+  .class-list a { box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); border-left: 6px solid var(--accent); }
+  .class-list strong { font-family: var(--font-ui); }
+  .class-list span { color: var(--muted); font-size: 1rem; }
+  .class-list .soon div { background: #efe7da; opacity: 0.65; }
+</style>

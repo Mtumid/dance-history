@@ -8,6 +8,7 @@
   --village: #3f7d3a;
   --stage: #b5651d;
   --theatre: #5b3f8c;
+  --teaching: #3b6a8f;
   --radius: 14px;
   --touch: 48px;              /* smallest size for anything she taps */
   --font: Georgia, "Times New Roman", serif;
@@ -51,3 +52,19 @@ button, .button {
 .badge.village { background: var(--village); }
 .badge.stage   { background: var(--stage); }
 .badge.theatre { background: var(--theatre); }
+.badge.teaching { background: var(--teaching); }
+
+/* Site header */
+.site-header { background: var(--ink); color: var(--paper); }
+.site-header nav { max-width: 60rem; margin: 0 auto; padding: 0 1.5rem; display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+.site-header a { color: var(--paper); text-decoration: none; font: 600 1.05rem var(--font-ui); padding: 0.7rem 0.9rem; min-height: var(--touch); display: inline-flex; align-items: center; border-radius: 10px; }
+.site-header a:first-child { font-size: 1.2rem; margin-right: auto; padding-left: 0; }
+.site-header a[aria-current="page"] { background: rgb(255 255 255 / 0.14); }
+
+a { color: var(--accent); }
+details.grown-up { background: #efe7da; border-radius: var(--radius); padding: 0.4rem 1.2rem; margin: 2rem 0; }
+details.grown-up > summary { font: 700 1.1rem var(--font-ui); min-height: var(--touch); display: flex; align-items: center; cursor: pointer; }
+details.grown-up h3 { font-size: 1.05rem; margin: 1.2rem 0 0.2rem; }
+details.grown-up p, details.grown-up li { font-size: 1.05rem; }
+.did-you-know { background: #fff6dc; border-left: 6px solid #d8a72a; padding: 1rem 1.2rem; border-radius: 8px; }
+.did-you-know strong { font-family: var(--font-ui); }

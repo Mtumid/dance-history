@@ -1,0 +1,93 @@
+---
+// Teacher area: every candidate clip that is not approved yet, ready to watch.
+// Not linked from the main menu; reached from "For the grown up" on each dance page.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import VideoCard from '../../components/VideoCard.astro';
+import { url } from '../../lib/url';
+
+const REPO = 'https://github.com/Mtumid/dance-history';
+const dances = (await getCollection('dances')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const order = ['village', 'stage', 'theatre', 'teaching'];
+const tierNames: Record<string, string> = { village: 'Village', stage: 'Stage', theatre: 'Theatre', teaching: 'How to (teaching clips)' };
+---
+<Base title="Clips to review: History of Dance">
+  <h1>Clips to review</h1>
+  <p>
+    For the grown up. Every clip below has passed the check script (it exists and
+    allows embedding). Clips you approve show on her pages. Clips Claude chose
+    for the first version are live too, but are listed first here until you
+    have watched and confirmed them.
+  </p>
+
+  <details class="grown-up" open>
+    <summary>How to approve a clip</summary>
+    <ol>
+      <li>Watch it here. Note the best 30 to 90 seconds and one thing to look for.</li>
+      <li>Open the dance's file on GitHub (link under each dance below) and press the pencil icon.</li>
+      <li>Find the clip by its ID and fill in its lines, for example:
+        <pre>  - id: CD5dt_ZhXYs
+    ...
+    start: 12
+    end: 70
+    look_for: "Watch how the man lifts his partner's hand high."
+    approved: 2026-12-12
+    approved_by: marcin</pre>
+      </li>
+      <li>Press "Commit changes". The site rebuilds itself in about two minutes.</li>
+    </ol>
+    <p>Times are in seconds (1:10 is 70). To reject a clip, delete its lines or just leave <code>approved: null</code>. Or tell Claude which clips you chose and it will make the edit. Claude chooses clips itself only when you ask, and marks them for you to confirm.</p>
+  </details>
+
+  {dances.map((d) => {
+    const toConfirm = d.data.videos.filter((v) => v.approved && v.approved_by === 'claude');
+    const waiting = d.data.videos.filter((v) => !v.approved);
+    const groups = [
+      { heading: 'Live now, chosen by Claude without watching: please confirm', list: toConfirm, live: true },
+      { heading: 'Not shown yet', list: waiting, live: false },
+    ];
+    return (
+      <section class="dance">
+        <h2><a href={url(`/dances/${d.data.slug}/`)}>{d.data.name}</a> <small>{toConfirm.length} to confirm · {waiting.length} waiting</small></h2>
+        <p><a href={`${REPO}/blob/main/src/content/dances/${d.id}.md`}>Open {d.id}.md on GitHub</a></p>
+        {groups.filter((g) => g.list.length).map((g) => (
+          <>
+          <h3 class:list={['group', { live: g.live }]}>{g.heading}</h3>
+          {order.map((tier) => {
+          const list = g.list.filter((v) => v.tier === tier);
+          return list.length > 0 && (
+            <>
+              <h4>{tierNames[tier]}</h4>
+              {list.map((v) => (
+                <div class="candidate">
+                  <VideoCard id={v.id} title={v.title} tier={v.tier} start={v.start} end={v.end} lookFor={v.look_for} approved={v.approved} />
+                  <p class="meta">
+                    <code>{v.id}</code>{v.channel && <> · {v.channel}</>}
+                    {v.last_checked && <> · checked {v.last_checked.toISOString().slice(0, 10)}</>}
+                  </p>
+                  {v.note && <p class="note">{v.note}</p>}
+                  {v.approved_by === 'claude' && <p class="note confirm">Plays {v.end > v.start ? `${v.start}s to ${v.end}s` : 'in full'}. To confirm, change <code>approved_by: claude</code> to <code>approved_by: marcin</code>, and adjust the times or prompt if needed. To remove it, set <code>approved: null</code>.</p>}
+                </div>
+              ))}
+            </>
+          );
+          })}
+          </>
+        ))}
+      </section>
+    );
+  })}
+</Base>
+
+<style>
+  h2 small { font: 1rem var(--font-ui); color: var(--muted); }
+  .dance { margin: 2.5rem 0; }
+  .group { border-bottom: 3px solid #ddd2c2; padding-bottom: 0.3rem; margin-top: 2rem; }
+  .group.live { border-color: var(--stage); }
+  .confirm { background: #fff3df; }
+  .candidate { margin-bottom: 2rem; }
+  .candidate :global(.video-card) { margin-bottom: 0.4rem; }
+  .meta { font: 0.95rem var(--font-ui); color: var(--muted); margin: 0; }
+  .note { background: #eef3f7; padding: 0.6rem 1rem; border-radius: 8px; margin: 0.4rem 0 0; font-size: 1.05rem; }
+  pre { background: var(--card); padding: 0.8rem; border-radius: 8px; overflow-x: auto; font-size: 0.9rem; }
+</style>

@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Your passport: History of Dance">
+  <h1>Your dance passport</h1>
+  <p>A stamp for every class you finish, grouped by country.</p>
+  <div class="pages" data-pages>
+    <p class="empty">No stamps yet. Finish a class to get your first one.</p>
+  </div>
+
+  <details class="grown-up">
+    <summary>For the grown up: move the passport to another device</summary>
+    <p>The passport is stored only on this device. Copy this code, then paste it on the other device and press "Load".</p>
+    <textarea class="code" rows="3" readonly></textarea>
+    <p><button type="button" class="copy">Copy code</button></p>
+    <label for="load-code">Paste a code here:</label>
+    <textarea id="load-code" class="load" rows="3"></textarea>
+    <p><button type="button" class="load-button">Load</button> <span class="load-result" aria-live="polite"></span></p>
+  </details>
+</Base>
+
+<style>
+  .pages { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); margin: 1.5rem 0; }
+  .empty { grid-column: 1 / -1; background: var(--card); padding: 1.2rem; border-radius: var(--radius); }
+  .pages :global(.country) { background: #f6efe2; border: 2px solid #d9c9ae; border-radius: var(--radius); padding: 1rem 1.2rem; }
+  .pages :global(.country h2) { margin: 0 0 0.8rem; font-size: 1.3rem; }
+  .pages :global(.stamp) { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; width: 9rem; height: 9rem; margin: 0.3rem; border: 4px double var(--accent); border-radius: 50%; color: var(--accent); transform: rotate(-8deg); font-family: var(--font-ui); padding: 0.6rem; }
+  .pages :global(.stamp b) { font-size: 1.5rem; }
+  .pages :global(.stamp span) { font-size: 0.75rem; line-height: 1.2; }
+  .pages :global(.stamp time) { font-size: 0.8rem; font-weight: 700; margin-top: 0.2rem; }
+  textarea { width: 100%; font: 0.9rem monospace; padding: 0.5rem; }
+  details button { padding: 0 1.2rem; border: 2px solid var(--ink); background: var(--paper); }
+</style>
+
+<script>
+  import { getStamps, exportCode, importCode } from '../lib/passport';
+
+  function draw() {
+    const stamps = getStamps();
+    const box = document.querySelector<HTMLElement>('[data-pages]')!;
+    if (!stamps.length) return;
+    const byCountry = new Map<string, typeof stamps>();
+    stamps.forEach((s) => byCountry.set(s.country, [...(byCountry.get(s.country) ?? []), s]));
+    box.replaceChildren(...[...byCountry].map(([country, list]) => {
+      const page = document.createElement('section');
+      page.className = 'country';
+      const h = document.createElement('h2');
+      h.textContent = country;
+      page.append(h);
+      list.forEach((s) => {
+        const st = document.createElement('div');
+        st.className = 'stamp';
+        const b = document.createElement('b'); b.textContent = `Class ${s.classNumber}`;
+        const sp = document.createElement('span'); sp.textContent = s.title;
+        const t = document.createElement('time'); t.dateTime = s.date;
+        t.textContent = new Date(s.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        st.append(b, sp, t);
+        page.append(st);
+      });
+      return page;
+    }));
+  }
+  draw();
+
+  const code = document.querySelector<HTMLTextAreaElement>('.code')!;
+  document.querySelector('details')!.addEventListener('toggle', () => (code.value = exportCode()));
+  document.querySelector('.copy')!.addEventListener('click', () => navigator.clipboard?.writeText(code.value));
+  document.querySelector('.load-button')!.addEventListener('click', () => {
+    const result = document.querySelector<HTMLElement>('.load-result')!;
+    try {
+      const n = importCode(document.querySelector<HTMLTextAreaElement>('.load')!.value);
+      result.textContent = `Loaded ${n} stamp${n === 1 ? '' : 's'}.`;
+      draw();
+    } catch {
+      result.textContent = 'That code did not work. Check it was copied in full.';
+    }
+  });
+</script>
